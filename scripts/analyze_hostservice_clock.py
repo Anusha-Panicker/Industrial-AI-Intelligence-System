@@ -81,16 +81,63 @@ def analyze_recording(path: Path) -> None:
     print("\nINTERVAL CATEGORIES")
     print("-" * 80)
 
-    short = intervals < NOMINAL_INTERVAL * 0.5
-    normal = (
-        (intervals >= NOMINAL_INTERVAL * 0.9)
+    non_finite = ~np.isfinite(intervals)
+    finite = np.isfinite(intervals)
+
+    nonpositive = finite & (intervals <= 0)
+
+    short = (
+        finite
+        & (intervals > 0)
+        & (intervals < NOMINAL_INTERVAL * 0.5)
+    )
+
+    below_nominal = (
+        finite
+        & (intervals >= NOMINAL_INTERVAL * 0.5)
+        & (intervals < NOMINAL_INTERVAL * 0.9)
+    )
+
+    near_nominal = (
+        finite
+        & (intervals >= NOMINAL_INTERVAL * 0.9)
         & (intervals <= NOMINAL_INTERVAL * 1.1)
     )
-    long = intervals > NOMINAL_INTERVAL * 1.1
 
-    print(f"Short intervals: {np.count_nonzero(short)}")
-    print(f"Near-nominal intervals: {np.count_nonzero(normal)}")
-    print(f"Long intervals: {np.count_nonzero(long)}")
+    long = (
+        finite
+        & (intervals > NOMINAL_INTERVAL * 1.1)
+    )
+
+    categories = {
+        "Non-finite intervals": non_finite,
+        "Non-positive intervals": nonpositive,
+        "Short intervals (<50%)": short,
+        "Below nominal (50%-90%)": below_nominal,
+        "Near nominal (90%-110%)": near_nominal,
+        "Long intervals (>110%)": long,
+    }
+
+    print("\nInterval classification:")
+    classified_count = 0
+
+    for label, mask in categories.items():
+        count = int(np.count_nonzero(mask))
+        classified_count += count
+        percentage = count / intervals.size * 100
+
+        print(f"{label}: {count:,} ({percentage:.4f}%)")
+
+    print(f"\nTotal intervals: {intervals.size:,}")
+    print(f"Classified intervals: {classified_count:,}")
+
+    if classified_count != intervals.size:
+        raise RuntimeError(
+            "Interval classification is incomplete."
+        )
+
+    print("Classification check: PASSED")
+
 
 
 def main() -> None:

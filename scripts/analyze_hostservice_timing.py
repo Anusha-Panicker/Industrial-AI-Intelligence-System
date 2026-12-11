@@ -18,6 +18,17 @@ RECORDINGS = [
 RELATIVE_DEVIATION_THRESHOLD = 0.05
 
 
+def find_consecutive_groups(indices: np.ndarray) -> list[np.ndarray]:
+    """Split sorted indices into consecutive groups."""
+
+    if indices.size == 0:
+        return []
+
+    split_positions = np.where(np.diff(indices) > 1)[0] + 1
+
+    return list(np.split(indices, split_positions))
+
+
 def analyze_hostservice(recording_path: Path) -> None:
     """Analyze timestamp interval distribution for HostService."""
 
@@ -32,7 +43,16 @@ def analyze_hostservice(recording_path: Path) -> None:
     timestamps = axis.timestamps
     intervals = np.diff(timestamps)
 
+    if intervals.size == 0:
+        raise ValueError("Recording contains insufficient timestamps.")
+
+    if not np.all(np.isfinite(intervals)):
+        raise ValueError("Non-finite timestamp intervals detected.")
+
     median_interval = float(np.median(intervals))
+
+    if median_interval <= 0:
+        raise ValueError("Median timestamp interval must be positive.")
 
     relative_deviations = (
         np.abs(intervals - median_interval) / median_interval
@@ -44,18 +64,41 @@ def analyze_hostservice(recording_path: Path) -> None:
 
     irregular_indices = np.flatnonzero(irregular_mask)
 
-    print("\n" + "=" * 85)
+    groups = find_consecutive_groups(irregular_indices)
+
+    print("\n" + "=" * 90)
     print(f"Bearing: {recording.metadata.bearing_id}")
     print(f"Recording: {recording.metadata.filename}")
-    print("=" * 85)
+    print("=" * 90)
 
-    print(f"Total intervals: {intervals.size}")
-    print(f"Irregular intervals: {irregular_indices.size}")
+    print("\nRECORDING SUMMARY")
+    print("-" * 90)
+
+    print(f"Total samples: {timestamps.size:,}")
+    print(f"Total intervals: {intervals.size:,}")
+    print(f"Recording duration: {timestamps[-1] - timestamps[0]:.9f} s")
+    print(f"Median interval: {median_interval * 1e6:.6f} us")
+    print(
+        f"Estimated median sampling frequency: "
+        f"{1 / median_interval:.3f} Hz"
+    )
+
+    print("\nIRREGULAR INTERVAL SUMMARY")
+    print("-" * 90)
+
+    print(f"Threshold: {RELATIVE_DEVIATION_THRESHOLD:.1%}")
+    print(f"Irregular intervals: {irregular_indices.size:,}")
+    print(
+        f"Irregular percentage: "
+        f"{irregular_indices.size / intervals.size * 100:.6f}%"
+    )
+    print(f"Consecutive groups: {len(groups)}")
 
     print("\nINTERVAL DISTRIBUTION")
-    print("-" * 85)
+    print("-" * 90)
 
     rounded_intervals = np.round(intervals, decimals=9)
+
     unique_values, counts = np.unique(
         rounded_intervals,
         return_counts=True,
@@ -66,40 +109,43 @@ def analyze_hostservice(recording_path: Path) -> None:
     for index in order[:10]:
         print(
             f"{unique_values[index] * 1e6:.6f} us: "
-            f"{counts[index]} occurrences"
+            f"{counts[index]:,} occurrences"
         )
 
-    print("\nIRREGULAR INTERVAL LOCATIONS")
-    print("-" * 85)
+    print("\nIRREGULAR GROUP DETAILS")
+    print("-" * 90)
 
-    if irregular_indices.size == 0:
+    if not groups:
         print("No irregular intervals detected.")
         return
 
-    print(f"{'Index':<12} {'Timestamp (s)':<20} {'Interval (us)':<18}")
-    print("-" * 55)
+    print(
+        f"{'Group':<8}"
+        f"{'Start index':<15}"
+        f"{'End index':<15}"
+        f"{'Count':<12}"
+        f"{'Start time (s)':<20}"
+        f"{'End time (s)':<20}"
+        f"{'Duration (ms)':<15}"
+    )
 
-    for index in irregular_indices[:30]:
+    for group_number, group in enumerate(groups, start=1):
+        start_index = int(group[0])
+        end_index = int(group[-1])
+
+        start_time = float(timestamps[start_index])
+        end_time = float(timestamps[end_index + 1])
+
+        duration_ms = (end_time - start_time) * 1000
+
         print(
-            f"{index:<12} "
-            f"{timestamps[index + 1]:<20.9f} "
-            f"{intervals[index] * 1e6:<18.6f}"
-        )
-
-    print("\nConsecutive irregular interval groups:")
-
-    split_positions = np.where(
-        np.diff(irregular_indices) > 1
-    )[0] + 1
-
-    groups = np.split(irregular_indices, split_positions)
-
-    for group in groups:
-        print(
-            f"Start index: {group[0]}, "
-            f"End index: {group[-1]}, "
-            f"Count: {group.size}, "
-            f"Start time: {timestamps[group[0]]:.9f} s"
+            f"{group_number:<8}"
+            f"{start_index:<15}"
+            f"{end_index:<15}"
+            f"{group.size:<12}"
+            f"{start_time:<20.9f}"
+            f"{end_time:<20.9f}"
+            f"{duration_ms:<15.6f}"
         )
 
 
