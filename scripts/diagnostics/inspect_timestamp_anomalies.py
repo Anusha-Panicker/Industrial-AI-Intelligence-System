@@ -4,8 +4,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import loadmat
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 BEARINGS = ["K001", "KA04", "KI04"]
 FILENAME_TEMPLATE = "N09_M07_F10_{bearing}_1.mat"

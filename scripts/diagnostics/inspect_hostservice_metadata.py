@@ -3,7 +3,6 @@ from pathlib import Path
 
 from scipy.io import loadmat
 
-
 DATA_ROOT = Path("data/raw/paderborn/extracted")
 
 TARGETS = [

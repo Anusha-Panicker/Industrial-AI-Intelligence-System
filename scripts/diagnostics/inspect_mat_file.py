@@ -4,8 +4,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import loadmat
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 MAT_FILE = (
     PROJECT_ROOT

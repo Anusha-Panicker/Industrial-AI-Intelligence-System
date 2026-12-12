@@ -3,7 +3,6 @@ from pathlib import Path
 
 from scipy.io import loadmat, whosmat
 
-
 DATA_ROOT = Path("data/raw/paderborn/extracted")
 TARGET_FILENAME = "N15_M01_F10_KA08_2.mat"
 

@@ -6,7 +6,6 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.io import loadmat
 
-
 FloatArray = NDArray[np.float64]
 
 

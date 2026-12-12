@@ -5,7 +5,6 @@ import pytest
 
 from ml.preprocessing.paderborn_loader import load_paderborn_recording
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 K001_FILE = (

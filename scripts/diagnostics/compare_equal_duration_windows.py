@@ -5,7 +5,6 @@ import numpy as np
 
 from ml.preprocessing.paderborn_loader import load_paderborn_recording
 
-
 DATA_ROOT = Path("data/raw/paderborn/extracted")
 
 TARGETS = [

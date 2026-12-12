@@ -3,7 +3,6 @@ from pathlib import Path
 
 from ml.preprocessing.paderborn_loader import load_paderborn_recording
 
-
 path = Path(
     "data/raw/paderborn/extracted/"
     "KI16/KI16/N15_M07_F04_KI16_1.mat"

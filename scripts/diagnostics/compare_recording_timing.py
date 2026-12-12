@@ -4,8 +4,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import loadmat
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RECORDINGS = [
     ("K001", "N09_M07_F10_K001_1.mat"),

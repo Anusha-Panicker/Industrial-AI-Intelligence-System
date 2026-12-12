@@ -1,14 +1,13 @@
 
 
 import logging
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from backend.app.core.config import get_settings
 from backend.app.core.logging_config import configure_logging
-
 
 settings = get_settings()
 

@@ -4,8 +4,7 @@ from pathlib import Path
 from ml.preprocessing.paderborn_loader import load_paderborn_recording
 from ml.preprocessing.timing_validation import validate_time_axis
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RECORDINGS = [
     PROJECT_ROOT

@@ -1,15 +1,14 @@
 
-from collections import Counter
 import csv
-from pathlib import Path
 import re
+from collections import Counter
+from pathlib import Path
 
 import numpy as np
 
 from ml.preprocessing.paderborn_loader import load_paderborn_recording
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 DATASET_ROOT = PROJECT_ROOT / "data/raw/paderborn/extracted"
 
